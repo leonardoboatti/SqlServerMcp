@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    env:
+      SQLMCP_TEST_CONNECTION: Server=localhost,1433;Database=Loja;User Id=mcp_leitura;Password=Leitura#Demo2026;TrustServerCertificate=True
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Sobe o SQL Server e cria o banco Loja
+        run: |
+          docker compose up -d --wait sqlserver
+          docker compose run --rm sqlserver-init
+
+      - name: Testes
+        run: dotnet test
